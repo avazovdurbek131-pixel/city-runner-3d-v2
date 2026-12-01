@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#060814" />
+  <meta name="description" content="CITY RUNNER 3D: Cyber-Fantasy Edition — Three.js asosidagi 3D yugurish o'yini" />
+  <title>CITY RUNNER 3D — Cyber-Fantasy Edition</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
+  <link rel="stylesheet" href="./css/style.css" />
+</head>
+<body>
+  <div id="game-container"></div>
+
+  <!-- HUD (O'yin davomidagi interfeys) -->
+  <div id="hud" class="hidden">
+    <div class="hud-top">
+      <div class="stat-box">
+        <span class="stat-label">OCHKO</span>
+        <span id="score-val" class="stat-value">0</span>
+      </div>
+      <div class="stat-box">
+        <span class="stat-label">REKORD</span>
+        <span id="high-score-val" class="stat-value">0</span>
+      </div>
+      <div class="stat-box coin-box">
+        <span class="stat-label">KRISTALL</span>
+        <span id="coins-val" class="stat-value">0</span>
+      </div>
+      <div id="combo-badge" class="combo-box hidden">
+        <span id="combo-val">x2</span>
+        <small>COMBO</small>
+      </div>
+      <button id="pause-btn" class="icon-btn" aria-label="Pauza">❚❚</button>
+    </div>
+
+    <!-- Zona (Biom) bildirishnomasi -->
+    <div id="zone-banner" class="zone-banner hidden">NEON METROPOLIS</div>
+
+    <!-- Aktiv Power-uplar -->
+    <div id="powerup-bar" class="powerup-container"></div>
+
+    <!-- Mobil sensorli boshqaruv -->
+    <div class="mobile-controls" id="mobile-controls">
+      <button class="ctrl-btn" id="btn-left" aria-label="Chapga">◀</button>
+      <div class="ctrl-vertical">
+        <button class="ctrl-btn" id="btn-jump" aria-label="Sakrash">▲</button>
+        <button class="ctrl-btn" id="btn-slide" aria-label="Sirpanish">▼</button>
+      </div>
+      <button class="ctrl-btn" id="btn-right" aria-label="O'ngga">▶</button>
+    </div>
+  </div>
+
+  <!-- Bosh menyu (Cyber-Fantasy Lobby) -->
+  <div id="start-screen" class="overlay">
+    <div class="panel">
+      <div class="badge">CYBER-FANTASY 3D EDITION</div>
+      <h1 class="game-title">CITY RUNNER <span>3D</span></h1>
+      <p class="subtitle">Uchar ajdarho hamrohingiz bilan kiber-fantastik olamlar bo‘ylab yuguring, sehrli kristallarni yig‘ing va rekord o‘rnating!</p>
+
+      <!-- Qahramon Skini Tanlash -->
+      <div class="skin-selector">
+        <span class="section-label">QAHRAMON STILI:</span>
+        <div class="skin-options" id="skin-options">
+          <button class="skin-btn active" data-skin="cyber">⚡ Cyber Neon</button>
+          <button class="skin-btn" data-skin="phoenix">🔥 Fire Phoenix</button>
+          <button class="skin-btn" data-skin="void">🌌 Void Shadow</button>
+        </div>
+      </div>
+
+      <div class="controls-guide">
+        <div class="guide-item"><strong>Kompyuter:</strong> <span>← →</span> yo‘lak, <span>↑ / Space</span> 2x sakrash, <span>↓</span> sirpanish</div>
+        <div class="guide-item"><strong>Telefon:</strong> Ekranni <span>chap, o‘ng, tepa, pastga</span> suring (Swipe)</div>
+      </div>
+
+      <div class="menu-stats">
+        <div>Eng yaxshi rekord: <strong id="menu-high-score">0</strong></div>
+        <div>Jami kristallar: <strong id="menu-total-coins">0</strong></div>
+      </div>
+
+      <div class="btn-group">
+        <button id="start-btn" class="primary-btn">YUGURISHNI BOSHLASH</button>
+        <button id="sound-toggle-btn" class="secondary-btn">OVOZ VA MUSIQA: YOQILGAN</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pauza menyusi -->
+  <div id="pause-screen" class="overlay hidden">
+    <div class="panel">
+      <h2>PAUZA</h2>
+      <p class="subtitle">Sayohat vaqtincha to‘xtatildi</p>
+      <div class="btn-group">
+        <button id="resume-btn" class="primary-btn">DAVOM ETTIRISH</button>
+        <button id="restart-pause-btn" class="secondary-btn">QAYTA BOSHLASH</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Game Over menyusi -->
+  <div id="gameover-screen" class="overlay hidden">
+    <div class="panel">
+      <div class="badge danger">ENERGIYA TUGADI!</div>
+      <h2>O‘YIN TUGADI</h2>
+      <div class="final-stats">
+        <div class="final-row"><span>To‘plangan ochko:</span><strong id="final-score">0</strong></div>
+        <div class="final-row"><span>Yig‘ilgan kristallar:</span><strong id="final-coins">0</strong></div>
+        <div class="final-row"><span>Eng yuqori Combo:</span><strong id="final-combo">x1</strong></div>
+        <div class="final-row"><span>Rekord natija:</span><strong id="final-best">0</strong></div>
+      </div>
+      <div class="btn-group">
+        <button id="restart-btn" class="primary-btn">YANA O‘YNASH</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Three.js r128 -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <!-- O'yin modullari -->
+  <script src="./js/audio.js"></script>
+  <script src="./js/player.js"></script>
+  <script src="./js/world.js"></script>
+  <script src="./js/controls.js"></script>
+  <script src="./js/main.js"></script>
+</body>
+</html>
